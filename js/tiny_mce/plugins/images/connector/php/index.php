@@ -1,6 +1,9 @@
 <?php
 
-include 'config.php';
+//served by application/controllers/admin/image_manager.php, which checks the admin login
+if (!defined('BASEPATH')) exit('No direct script access allowed');
+
+include dirname(__FILE__).'/config.php';
 
 class TinyImageManager {
 	
@@ -16,7 +19,7 @@ class TinyImageManager {
 	 *
 	 * @return TinyImageManager
 	 */
-	function TinyImageManager() {
+	function __construct() {
 		error_reporting(E_ALL && ~E_NOTICE);
 		ob_start("ob_gzhandler");
 		header('Content-Type: text/html; charset=utf-8');
@@ -24,7 +27,6 @@ class TinyImageManager {
 		if(isset($_POST['SID'])) session_id($_POST['SID']);
 		if(!isset($_SESSION)) session_start();
 		$this->SID = session_id();
-		require 'yoursessioncheck.php';
 		
 		if(!isset($_SESSION['tiny_image_manager_path'])) $_SESSION['tiny_image_manager_path'] = '';
 		
@@ -44,10 +46,10 @@ class TinyImageManager {
 			//Создать папку
 			case 'newfolder':
 				
-				$result = array();
+				$result = array('tree' => '', 'addr' => '');
 				$dir = $this->AccessDir($_POST['path'], $_POST['type']);
 				if($dir) {
-					if (preg_match('/[a-z0-9-_]+/sim', $_POST['name'])) {
+					if (preg_match('/^[a-z0-9_-]+\z/i', $_POST['name'])) {
 						if(is_dir($dir.'/'.$_POST['name'])) {
 							$result['error'] = 'This dir already contains';
 						} else {
@@ -159,18 +161,27 @@ class TinyImageManager {
 	 */
 	function AccessDir($requestDirectory, $typeDirectory) {
 		if($typeDirectory == 'images') {
-			$full_request_images_dir = realpath($this->dir['images'].$requestDirectory);
-			if(strpos($full_request_images_dir, $this->dir['images']) === 0) {
-				return $full_request_images_dir;
-			} else return false;
+			return $this->InsideDir($this->dir['images'], $requestDirectory);
 		} elseif($typeDirectory == 'files') {
-			$full_request_files_dir = realpath($this->dir['files'].$requestDirectory);
-			if(strpos($full_request_files_dir, $this->dir['files']) === 0){
-				return $full_request_files_dir;
-			} else return false;
+			return $this->InsideDir($this->dir['files'], $requestDirectory);
 		} else return false;
 	}
 	
+	/**
+	 * Resolve a folder that must stay inside the root folder
+	 *
+	 * @param string|false $root Real path of the root folder, false if it does not exist
+	 * @param string $requestDirectory Folder relative to the root
+	 * @return path|false
+	 */
+	function InsideDir($root, $requestDirectory) {
+		if(!$root) return false;
+		$full = realpath($root.$requestDirectory);
+		if($full === false) return false;
+		if($full !== $root && strpos($full, $root.DIRECTORY_SEPARATOR) !== 0) return false;
+		return $full;
+	}
+
 	
 	/**
 	 * Дерево каталогов
@@ -420,8 +431,10 @@ class TinyImageManager {
 			closedir($handle);
 		}
 		
-		fwrite($dbfilehandle, serialize($files));
-		fclose($dbfilehandle);
+		if($dbfilehandle) { //false if the folder is read-only
+			fwrite($dbfilehandle, serialize($files));
+			fclose($dbfilehandle);
+		}
 		
 		/*print_r("<pre>");
 		print_r($files);
@@ -634,8 +647,10 @@ class TinyImageManager {
 		}
 		
 		$dbfilehandle = fopen($dbfile, "w");
-		fwrite($dbfilehandle, serialize($files));
-		fclose($dbfilehandle);
+		if($dbfilehandle) { //false if the folder is read-only
+			fwrite($dbfilehandle, serialize($files));
+			fclose($dbfilehandle);
+		}
 		
 		return '';
 	}
@@ -658,7 +673,7 @@ class TinyImageManager {
 		$dir = $this->AccessDir($dir, $type);
 		if(!$dir) return false;
 		
-		$filename = trim($filename);
+		$filename = basename(trim($filename));
 		
 		if(empty($filename)) {
 			return 'error';
@@ -688,8 +703,10 @@ class TinyImageManager {
 		}
 		
 		$dbfilehandle = fopen($dbfile, "w");
-		fwrite($dbfilehandle, serialize($files));
-		fclose($dbfilehandle);
+		if($dbfilehandle) { //false if the folder is read-only
+			fwrite($dbfilehandle, serialize($files));
+			fclose($dbfilehandle);
+		}
 		
 		return 'ok';
 	}
@@ -761,9 +778,16 @@ class TinyImageManager {
 		$path = str_replace('\\','/',realpath(DIR_ROOT.'/'.$dir));
 		if(is_file($path.'/.thumbs/'.$md5.'_'.$width.'_'.$height.'_'.$mode.'.jpg')) return $dir.'/.thumbs/'.$md5.'_'.$width.'_'.$height.'_'.$mode.'.jpg';
 		
-		$t = new Image_Toolbox($path.'/'.$filename);
-		$t->newOutputSize($width, $height, $mode, false, '#FFFFFF');
-		$t->save($path.'/.thumbs/'.$md5.'_'.$width.'_'.$height.'_'.$mode.'.jpg', 'jpg', 80);
+		//a missing or broken image must not stop the whole folder from being listed
+		try {
+			$t = new Image_Toolbox($path.'/'.$filename);
+			$t->newOutputSize($width, $height, $mode, false, '#FFFFFF');
+			$t->save($path.'/.thumbs/'.$md5.'_'.$width.'_'.$height.'_'.$mode.'.jpg', 'jpg', 80);
+		} catch (Exception $e) {
+			return $dir.'/'.$filename;
+		} catch (Throwable $e) {
+			return $dir.'/'.$filename;
+		}
 		return $dir.'/.thumbs/'.$md5.'_'.$width.'_'.$height.'_'.$mode.'.jpg';
 	}
 	
@@ -773,6 +797,8 @@ class TinyImageManager {
 		$path = $this->AccessDir($path, $pathtype);
 		if(!$path) return false;
 		
+		$filename = basename($filename);
+
 		if(is_dir($path.'/.thumbs')) {
 			if($pathtype == 'images') {
 				$handle = opendir($path.'/.thumbs');
@@ -805,8 +831,10 @@ class TinyImageManager {
 			
 			unset($files[$filename]);
 			
-			fwrite($dbfilehandle, serialize($files));
-			fclose($dbfilehandle);
+			if($dbfilehandle) { //false if the folder is read-only
+				fwrite($dbfilehandle, serialize($files));
+				fclose($dbfilehandle);
+			}
 		}
 		
 		if(is_file($path.'/'.$filename)) {

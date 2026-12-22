@@ -342,8 +342,14 @@ class CI_Session {
 	 */
 	function sess_update()
 	{
-		// We only update the session every five minutes by default
-		if (($this->userdata['last_activity'] + $this->sess_time_to_update) >= $this->now)
+		// We only update the session every five minutes by default.
+		// AJAX requests refresh last_activity but keep the session ID: parallel
+		// ones still carry the old ID, so all but the first would lose the session.
+		// Page loads count from the last new ID, so AJAX requests do not delay it.
+		$ajax = $this->CI->input->is_ajax_request();
+		$rotated = isset($this->userdata['session_rotated']) ? $this->userdata['session_rotated'] : $this->userdata['last_activity'];
+
+		if ((($ajax ? $this->userdata['last_activity'] : $rotated) + $this->sess_time_to_update) >= $this->now)
 		{
 			return;
 		}
@@ -361,7 +367,7 @@ class CI_Session {
 		$new_sessid .= $this->CI->input->ip_address();
 
 		// Turn it into a hash
-		$new_sessid = md5(uniqid($new_sessid, TRUE));
+		$new_sessid = $ajax ? $old_sessid : md5(uniqid($new_sessid, TRUE));
 
 		// Update the session data in the session data array
 		$this->userdata['session_id'] = $new_sessid;
@@ -386,6 +392,9 @@ class CI_Session {
 
 		// Write the cookie
 		$this->_set_cookie($cookie_data);
+
+		// Remember when the session ID last changed
+		$this->set_userdata('session_rotated', $ajax ? $rotated : $this->now);
 	}
 
 	// --------------------------------------------------------------------

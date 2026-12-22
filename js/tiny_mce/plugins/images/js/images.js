@@ -21,7 +21,7 @@ $(function(){
 	//Строка адреса
 	$.ajax({
 		type: "POST",
-		url: "connector/php/",
+		url: "../../../../admin/image_manager",
 		data: "action=showpath&type=images&path=&default=1",
 		success: function(data){
 			$('#addr').html(data);
@@ -30,7 +30,7 @@ $(function(){
 	//Каталог папок
 	$.ajax({
 		type: "POST",
-		url: "connector/php/",
+		url: "../../../../admin/image_manager",
 		data: "action=showtree&default=1",
 		success: function(data){
 			$('#tree').html(data);
@@ -39,7 +39,7 @@ $(function(){
 	//Список файлов
 	$.ajax({
 		type: "POST",
-		url: "connector/php/",
+		url: "../../../../admin/image_manager",
 		data: "action=showdir&pathtype=images&path=&default=1",
 		success: function(data){
 			$('#loader').hide();
@@ -52,7 +52,7 @@ $(function(){
 	var SID;
 	$.ajax({
 		type: "POST",
-		url: "connector/php/",
+		url: "../../../../admin/image_manager",
 		data: "action=SID",
 		success: function(data){
 			SID = data;
@@ -80,7 +80,7 @@ $(function(){
 		$(this).parent().css({'background-color':'#b1d3fa'});
 		$.ajax({
 			type: "POST",
-			url: "connector/php/",
+			url: "../../../../admin/image_manager",
 			data: "action=showtree&path="+$(this).parent().attr('path')+"&type="+$(this).parent().attr('pathtype'),
 			success: function(data){
 				//$('#loader').hide();
@@ -89,7 +89,7 @@ $(function(){
 		});
 		$.ajax({
 			type: "POST",
-			url: "connector/php/",
+			url: "../../../../admin/image_manager",
 			data: "action=showpath&type="+$(this).parent().attr('pathtype')+"&path="+$(this).parent().attr('path'),
 			success: function(data){
 				$('#addr').html(data);
@@ -97,7 +97,7 @@ $(function(){
 		});
 		$.ajax({
 			type: "POST",
-			url: "connector/php/",
+			url: "../../../../admin/image_manager",
 			data: "action=showdir&pathtype="+$(this).parent().attr('pathtype')+"&path="+$(this).parent().attr('path'),
 			success: function(data){
 				$('#loader').hide();
@@ -138,7 +138,7 @@ $(function(){
 	function openFolder(type, path, callback) {
 		$.ajax({
 			type: "POST",
-			url: "connector/php/",
+			url: "../../../../admin/image_manager",
 			data: "action=showpath&type="+type+"&path="+path,
 			success: function(data){
 				$('#addr').html(data);
@@ -146,7 +146,7 @@ $(function(){
 		});
 		$.ajax({
 			type: "POST",
-			url: "connector/php/",
+			url: "../../../../admin/image_manager",
 			data: "action=showdir&pathtype="+type+"&path="+path,
 			success: function(data){
 				$('#loader').hide();
@@ -259,7 +259,7 @@ $(function(){
 		var path_will = path+'/'+path_new;
 		$.ajax({
 			type: "POST",
-			url: "connector/php/",
+			url: "../../../../admin/image_manager",
 			data: "action=newfolder&type="+ pathtype +"&path="+ path +"&name=" + path_new,
 			success: function(data){
 				$('#loader').hide();
@@ -275,7 +275,7 @@ $(function(){
 					//Открываем созданную папку
 					$.ajax({
 						type: "POST",
-						url: "connector/php/",
+						url: "../../../../admin/image_manager",
 						data: "action=showdir&pathtype="+pathtype+"&path="+$('.folderAct').attr('path'),
 						success: function(data){
 							$('#loader').hide();
@@ -296,7 +296,7 @@ $(function(){
 			$('#loader').show();
 			$.ajax({
 				type: "POST",
-				url: "connector/php/",
+				url: "../../../../admin/image_manager",
 				data: "action=delfolder&pathtype="+path.type+"&path="+path.path,
 				success: function(data){
 					var result = eval('('+data+')');
@@ -308,7 +308,7 @@ $(function(){
 						//showFootInfo();
 						$.ajax({
 							type: "POST",
-							url: "connector/php/",
+							url: "../../../../admin/image_manager",
 							data: "action=showtree&path=&type="+path.type,
 							success: function(data){
 								//$('#loader').hide();
@@ -336,7 +336,7 @@ $(function(){
 				var path = getCurrentPath();
 				$.ajax({
 					type: "POST",
-					url: "connector/php/",
+					url: "../../../../admin/image_manager",
 					data: "action=delfile&pathtype="+path.type+"&path="+path.path+"&md5="+files.attr('md5')+"&filename="+files.attr('filename'),
 					success: function(data){
 						$('#loader').hide();
@@ -363,7 +363,7 @@ $(function(){
 				
 				$.ajax({
 					type: "POST",
-					url: "connector/php/",
+					url: "../../../../admin/image_manager",
 					data: actionStr,
 					success: function(data){
 						$('#loader').hide();
@@ -536,7 +536,7 @@ $(function(){
 		var newname = $('#fileNameValue').val();
 		$.ajax({
 			type: "POST",
-			url: "connector/php/",
+			url: "../../../../admin/image_manager",
 			data: 'action=renamefile&path='+path.path+'&pathtype='+path.type+'&filename='+$('.imageBlockAct').attr('filename')+'&newname='+newname,
 			success: function(data){
 				$('#loader').hide();
@@ -577,7 +577,7 @@ $(function(){
 		var path = getCurrentPath();
 		$.ajax({
 			type: "POST",
-			url: "connector/php/",
+			url: "../../../../admin/image_manager",
 			data: "action=showtree&path="+path.path+"&type="+path.type,
 			success: function(data){
 				//$('#loader').hide();
@@ -646,7 +646,7 @@ $(function(){
 	//SWFUpload загрузка
 	swfu = new SWFUpload({
 		flash_url : "js/swfupload/swfupload.swf",
-		upload_url: "connector/php/index.php",	// Relative to the SWF file
+		upload_url: "../../../../admin/image_manager",	// Relative to the SWF file
 		post_params: {
 			//"PHPSESSID" : "NONE",
 			"action" : "uploadfile"

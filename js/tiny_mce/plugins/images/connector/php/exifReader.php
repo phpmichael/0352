@@ -360,7 +360,7 @@ class phpExifReader {
      * @param string File name to be parsed.
      *
      */
-    function phpExifReader($file = "") {
+    function __construct($file = "") {
       $this->timeStart = $this->getmicrotime();
       if(!empty($file)) {
         $this->file = $file;
@@ -1329,7 +1329,7 @@ class phpExifReader {
                             //echo "<h1>Calling sub-exif dir</h1>";
                             $this->ProcessExifDir($SubdirStart, $OffsetBase, $ExifLength);
                         //}
-                        continue;
+                        break;
                     }
                 default: {
                     $this->debug("UNKNOWN TAG: $Tag");

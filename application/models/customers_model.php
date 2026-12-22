@@ -68,12 +68,6 @@ class Customers_model extends Base_model
 		$sessdata['customer_rights'] = $this->CI->groups_model->getGroupRights($sessdata['customer_group_id']);
 
 		$this->session->set_userdata($sessdata);
-		
-		if($sessdata['customer_is_admin'])
-		{
-			//set access to tinymce images plugin
-			setcookie('T_M_I',md5('soliter-123'.$_SERVER['REMOTE_ADDR']),time()+7200,'/');
-		}
     }
     
     /**
@@ -101,9 +95,6 @@ class Customers_model extends Base_model
 		$sessdata['customer_rights'] = FALSE;
 
 		$this->session->unset_userdata($sessdata);
-		
-		//remove access to tinymce images plugin
-		setcookie('T_M_I','',time()-7200,'/');
     }
     
     /**

@@ -158,7 +158,7 @@ class Image_Toolbox {
      * <i>integer</i> <b>$height</b> imageheight of new image to be created<br>
      * <i>string</i> <b>$fillcolor</b> optional fill the new image with this color (hexformat, e.g. '#FF0000')<br>
      */
-	function Image_Toolbox() {
+	function __construct() {
 		$args = func_get_args();
 		$argc = func_num_args();
 		
@@ -176,14 +176,14 @@ class Image_Toolbox {
 		}
 						
 		$this->_gd_ttf = $gd_info['FreeType Support'];
-		$this->_gd_ps = $gd_info['T1Lib Support'];
+		$this->_gd_ps = !empty($gd_info['T1Lib Support']);
 		if ($gd_info['GIF Read Support']) {
 			$this->_types[1]['supported'] = 1;
 			if ($gd_info['GIF Create Support']) {
 				$this->_types[1]['supported'] = 2;
 			}
 		}
-		if ($gd_info['JPG Support'] || $gd_info['JPEG Support']) {
+		if (!empty($gd_info['JPG Support']) || !empty($gd_info['JPEG Support'])) {
 			$this->_types[2]['supported'] = 2;
 		}
 		if ($gd_info['PNG Support']) {
