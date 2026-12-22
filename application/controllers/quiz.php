@@ -264,10 +264,14 @@ class Quiz extends Front
 
 		$this->form_validation->set_rules($configValidation);
 			
-		//if answered - store it and remove current question from session
+		//nothing chosen: the question is skipped and stored as answer 0
+		$skipped = $this->input->server('REQUEST_METHOD') === 'POST'
+			&& !isset($_POST['custom_answer']) && !isset($_POST['answer']) && empty($_POST['answers']);
+
+		//if answered or skipped - store it and remove current question from session
 		$valid_answers = isset($_POST['custom_answer']) || empty($_POST['answers'])
 			|| $this->_valid_quiz_answers($_POST['answers']);
-		if ($valid_answers && $this->form_validation->run() != FALSE)
+		if ($skipped || ($valid_answers && $this->form_validation->run() != FALSE))
 		{
 			//protect from answer on question twice
 		    if( !$this->quiz_model->questionAnswered($quiz_id,$customer_id,$question_id) )
