@@ -59,11 +59,11 @@
 <?endif?>
 
 <?
-if(!$search_category_description) {
-    if($author) {
+if(empty($search_category_description)) {
+    if(!empty($author)) {
         $search_category_description = $BC->books_authors_model->getDescriptionByName($author);
     }
-    elseif($manufacturer) {
+    elseif(!empty($manufacturer)) {
         $search_category_description = $BC->products_manufacturers_model->getDescriptionByName($manufacturer);
     }
 }
