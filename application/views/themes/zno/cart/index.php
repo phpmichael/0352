@@ -29,7 +29,7 @@
 			   	  	
 			   	  	<!--
 			   	  	<?$discount_coupon = $this->discount_coupons_model->getActiveDiscountCoupon()?>
-			   	  	&nbsp;<?=language('discount_coupon')?> <?=form_input('discount_coupon_code',$discount_coupon['code'],"size='10' maxlength='10'")?> <?=$this->discount_coupons_model->getError()?>
+			   	  	&nbsp;<?=language('discount_coupon')?> <?=form_input('discount_coupon_code',isset($discount_coupon['code']) ? $discount_coupon['code'] : '',"size='10' maxlength='10'")?> <?=$this->discount_coupons_model->getError()?>
 			   	  	-->
 			   	  </td>
 			   	  <td colspan="3" style="text-align:right;"><strong><?=language('subtotal')?></strong></td>
