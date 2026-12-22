@@ -555,7 +555,7 @@ class FirePHP {
           case E_USER_ERROR: $severity = 'E_USER_ERROR'; break;
           case E_USER_WARNING: $severity = 'E_USER_WARNING'; break;
           case E_USER_NOTICE: $severity = 'E_USER_NOTICE'; break;
-          case E_STRICT: $severity = 'E_STRICT'; break;
+          case 2048: $severity = 'E_STRICT'; break;
           case E_RECOVERABLE_ERROR: $severity = 'E_RECOVERABLE_ERROR'; break;
           case E_DEPRECATED: $severity = 'E_DEPRECATED'; break;
           case E_USER_DEPRECATED: $severity = 'E_USER_DEPRECATED'; break;
