@@ -1596,8 +1596,12 @@ class Formbuilder_model extends Base_model
 	        }
 	        else 
 	        {
+	        	//a ticked checkbox group posts an array, which has to be declared with []
+	        	$field = $input['name'];
+	        	if($input['type']=='checkbox' && $input['answerset_id'] && $field!=='' && is_array($value)) $field .= '[]';
+
 	        	$configValidation[] = array(
-                     'field'   => $input['name'], 
+                     'field'   => $field, 
                      'label'   => $input['label'], 
                      'rules'   => $input['validation']
                   );
