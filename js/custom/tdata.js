@@ -41,6 +41,14 @@ function view_tdata(link,url)
     {
         response = $j.parseJSON(response);
         
+        //not saved: say why and leave the row in edit mode
+        if(response.error)
+        {
+        	$j(link).html('Save');
+        	alert(response.error);
+        	return;
+        }
+        
         //saved
 		$j(link).html('Edit');
 		$j(link).removeClass('view_tdata');
