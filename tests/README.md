@@ -40,6 +40,3 @@ The local shop and its database are only read.
 
 Pages that are already broken are listed in `KNOWN_BROKEN` in the smoke tests.
 They show as skipped, and fail the run once they work, so the list stays current.
-
-The `acceptance/`, `functional/`, `unit/`, `_data/` and `_helpers/` folders are
-the older Codeception setup and are not used by these tests.
