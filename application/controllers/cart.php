@@ -67,7 +67,7 @@ class Cart extends Front
 	public function add()
 	{
 	    $post = $this->input->post();
-	    if ( ! is_array($post) || ! isset($post['id']) || ! is_scalar($post['id']) || ! ctype_digit((string) $post['id']) || intval($post['id']) < 1)
+	    if ( ! is_array($post) || ! isset($post['id']) || ! is_scalar($post['id']) || ! preg_match('/^([1-9][0-9]*|[0-9A-F]{16})\z/', (string) $post['id']))
 	    {
 	        die(json_encode(array('error'=>1,'message'=>language('error').' : '.language('could_not_add_to_cart'))));
 	    }
