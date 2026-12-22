@@ -509,8 +509,24 @@ class CI_Security {
 		}
 
 		$str = html_entity_decode($str, ENT_COMPAT, $charset);
-		$str = preg_replace('~&#x(0*[0-9a-f]{2,5})~ei', 'chr(hexdec("\\1"))', $str);
-		return preg_replace('~&#([0-9]{2,4})~e', 'chr(\\1)', $str);
+		$str = preg_replace_callback('~&#x(0*[0-9a-f]{2,5})~i', array($this, '_hex_entity_chr'), $str);
+		return preg_replace_callback('~&#([0-9]{2,4})~', array($this, '_dec_entity_chr'), $str);
+	}
+
+	// --------------------------------------------------------------------
+
+	/**
+	 * Callbacks for entity_decode(). The "% 256" keeps chr() in range, which
+	 * is what chr() did itself before PHP 8.5 deprecated larger values.
+	 */
+	protected function _hex_entity_chr($match)
+	{
+		return chr(hexdec($match[1]) % 256);
+	}
+
+	protected function _dec_entity_chr($match)
+	{
+		return chr($match[1] % 256);
 	}
 
 	// --------------------------------------------------------------------
