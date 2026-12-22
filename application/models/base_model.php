@@ -969,7 +969,7 @@ abstract class Base_model extends CI_Model
     /**
 	 * Sort records.
 	 * 
-	 * @param array $sortables
+	 * @param array $sortables record IDs in their new order; may be only part of the list
 	 * @param array $whereArr
 	 * @return void
 	 */
@@ -978,36 +978,33 @@ abstract class Base_model extends CI_Model
 		$this->db->order_by('sort','asc');
 		$records = $this->db->get_where($this->c_table,$whereArr)->result_array();
 
-		if (count($sortables) !== count($records))
-		{
-			show_error('Invalid sortable ordering.', 400);
-			return;
-		}
+		$positions_by_id = array();
+		foreach ($records as $position=>$record) $positions_by_id[$record[$this->id_column]] = $position;
 
-		$order = array();
-		$seen = array();
-		foreach ($sortables as $value)
+		$positions = array();
+		$moved = array();
+		foreach ($sortables as $id)
 		{
-			if ( ! is_int($value) && ( ! is_string($value) || ! ctype_digit($value)))
+			if ( ! is_scalar($id) || ! isset($positions_by_id[$id]) || isset($moved[$id]))
 			{
 				show_error('Invalid sortable ordering.', 400);
 				return;
 			}
-			$index = (int) $value;
-			if ( ! isset($records[$index]) || isset($seen[$index]))
-			{
-				show_error('Invalid sortable ordering.', 400);
-				return;
-			}
-			$seen[$index] = TRUE;
-			$order[] = $index;
+			$positions[] = $positions_by_id[$id];
+			$moved[$id] = $records[$positions_by_id[$id]];
 		}
 
-		foreach ($order as $sort=>$val)
-		{
-			$records[$val]['sort'] = $sort;
+		//submitted records take, in their new order, the positions they already occupied
+		sort($positions);
+		foreach (array_values($moved) as $i=>$record) $records[$positions[$i]] = $record;
 
-			$this->Update($records[$val]);
+		//renumber, which also removes gaps and duplicates
+		foreach ($records as $sort=>$record)
+		{
+			if ((string) $record['sort'] === (string) $sort) continue;
+
+			$record['sort'] = $sort;
+			$this->Update($record);
 		}
 	}
 	

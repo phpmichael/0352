@@ -492,7 +492,7 @@ abstract class Base extends CI_Controller
 		}
 		foreach ($sortables['sortables'] as $value)
 		{
-			if ( ! is_string($value) || ! ctype_digit($value)) die('Error: Invalid sortables.');
+			if ( ! is_string($value) || ! ctype_alnum($value)) die('Error: Invalid sortables.');
 		}
 
 		return $sortables['sortables'];
